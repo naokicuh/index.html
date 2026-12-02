@@ -44,10 +44,10 @@
         <div class="flex items-center space-x-2">
             <!-- Pilihan Mata Uang / Kantong Aktif -->
             <select id="currencySelector" onchange="changeCurrency(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 focus:outline-none">
-                <option value="MYR">Kantong MYR (RM)</option>
-                <option value="IDR">Kantong IDR (Rp)</option>
-                <option value="USD">Kantong USD ($)</option>
-                <option value="SGD">Kantong SGD (S$)</option>
+                <option value="MYR">MYR (RM)</option>
+                <option value="IDR">IDR (Rp)</option>
+                <option value="USD">USD ($)</option>
+                <option value="SGD">SGD (S$)</option>
             </select>
             <!-- Tombol Toggle Dark Mode Header -->
             <button onclick="toggleDarkMode()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -61,25 +61,40 @@
 
         <!-- SLIDE 1: BERANDA / DASHBOARD CASHFLOW -->
         <section id="tab-dashboard" class="space-y-4">
-            <!-- Kartu Saldo Utama Terpisah Per Mata Uang -->
-            <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden">
+
+            <!-- Switcher Kantong: Cashflow Utama vs Uang Makan Bulanan -->
+            <div class="bg-slate-200/80 dark:bg-slate-800/90 p-1 rounded-xl grid grid-cols-2 gap-1">
+                <button id="walletBtn-main" onclick="changeWallet('main')" class="py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs transition">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span>Cashflow Utama</span>
+                </button>
+                <button id="walletBtn-meal" onclick="changeWallet('meal')" class="py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                    <i class="fa-solid fa-utensils"></i>
+                    <span>Uang Makan Bulanan</span>
+                </button>
+            </div>
+
+            <!-- Kartu Saldo Utama Terpisah Per Mata Uang & Kantong -->
+            <div id="balanceCard" class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden transition-all duration-200">
                 <div class="flex justify-between items-center">
-                    <p class="text-xs font-medium text-emerald-100 uppercase tracking-wider">Total Saldo Kantong <span id="activeCurrencyLabel">MYR</span></p>
+                    <p class="text-xs font-medium text-white/90 uppercase tracking-wider">
+                        <span id="activeWalletLabel">Cashflow Utama</span> • <span id="activeCurrencyLabel">MYR</span>
+                    </p>
                     <span id="badgeCurrencySymbol" class="bg-white/20 text-[10px] px-2 py-0.5 rounded-full font-bold">RM</span>
                 </div>
                 <h2 id="totalBalance" class="text-3xl font-extrabold mt-1 tracking-tight">0.00</h2>
                 
                 <div class="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/20">
                     <div>
-                        <div class="flex items-center space-x-1 text-emerald-200 text-[11px]">
-                            <i class="fa-solid fa-arrow-down-long text-emerald-300"></i>
+                        <div class="flex items-center space-x-1 text-white/80 text-[11px]">
+                            <i class="fa-solid fa-arrow-down-long"></i>
                             <span>Pemasukan</span>
                         </div>
                         <p id="monthlyIncome" class="text-sm font-bold mt-0.5">0.00</p>
                     </div>
                     <div>
-                        <div class="flex items-center space-x-1 text-rose-200 text-[11px]">
-                            <i class="fa-solid fa-arrow-up-long text-rose-300"></i>
+                        <div class="flex items-center space-x-1 text-white/80 text-[11px]">
+                            <i class="fa-solid fa-arrow-up-long"></i>
                             <span>Pengeluaran</span>
                         </div>
                         <p id="dailyExpense" class="text-sm font-bold mt-0.5">0.00</p>
@@ -90,12 +105,14 @@
             <!-- Tombol Restart / Arsip Cashflow Baru -->
             <button onclick="openArchiveModal()" class="w-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 text-amber-700 dark:text-amber-300 p-2.5 rounded-xl font-semibold text-xs flex items-center justify-center space-x-2 transition shadow-xs">
                 <i class="fa-solid fa-box-archive text-sm"></i>
-                <span>Arsipkan & Restart Cashflow Baru</span>
+                <span>Arsipkan & Restart <span id="archiveBtnWalletLabel">Cashflow Utama</span></span>
             </button>
 
             <!-- Grafik Ringkasan Kategori -->
             <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Statistik Kategori (<span id="chartCurrencyTitle">MYR</span>)</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                    Statistik <span id="chartWalletTitle">Cashflow Utama</span> (<span id="chartCurrencyTitle">MYR</span>)
+                </h3>
                 <div class="relative h-52 flex items-center justify-center">
                     <canvas id="cashflowChart"></canvas>
                 </div>
@@ -113,10 +130,12 @@
                 </button>
             </div>
 
-            <!-- Riwayat Transaksi Berjalan -->
+            <!-- Riwayat Transaksi Panjang -->
             <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs mb-10">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Riwayat Berjalan (<span id="recentCurrencyLabel">MYR</span>)</h3>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Riwayat <span id="recentWalletTitle">Cashflow Utama</span> (<span id="recentCurrencyLabel">MYR</span>)
+                    </h3>
                     <span class="text-[10px] text-slate-400 italic">Geser layar ke bawah</span>
                 </div>
                 <div id="recentTransactionsList" class="space-y-2">
@@ -127,13 +146,19 @@
 
         <!-- SLIDE 2: RIWAYAT LENGKAP & ARSIP PERIODE -->
         <section id="tab-history" class="space-y-4 hidden">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Riwayat & Arsip Kantong</h2>
-                <select id="filterType" onchange="renderTransactions()" class="text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1">
-                    <option value="all">Semua Tipe</option>
-                    <option value="income">Pemasukan</option>
-                    <option value="expense">Pengeluaran</option>
-                </select>
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Riwayat & Arsip</h2>
+                <div class="flex items-center space-x-1.5">
+                    <select id="filterWallet" onchange="renderTransactions()" class="text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1">
+                        <option value="current">Kantong Aktif</option>
+                        <option value="all">Semua Kantong</option>
+                    </select>
+                    <select id="filterType" onchange="renderTransactions()" class="text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1">
+                        <option value="all">Semua Tipe</option>
+                        <option value="income">Pemasukan</option>
+                        <option value="expense">Pengeluaran</option>
+                    </select>
+                </div>
             </div>
 
             <!-- Daftar Arsip Periode Sebelumnya -->
@@ -181,7 +206,7 @@
                 </div>
                 <hr class="border-slate-100 dark:border-slate-800">
                 <button onclick="resetAllData()" class="w-full bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-xs font-semibold py-2 rounded-xl transition">
-                    <i class="fa-solid fa-trash mr-1"></i> Reset Data Kantong Aktif
+                    <i class="fa-solid fa-trash mr-1"></i> Reset Data Kantong & Dompet Aktif
                 </button>
             </div>
         </section>
@@ -241,7 +266,7 @@
     <div id="archiveModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-5 space-y-4 border border-slate-200 dark:border-slate-800">
             <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Arsipkan & Restart Cashflow</h3>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Arsipkan & Restart <span id="modalArchiveWalletName">Cashflow Utama</span></h3>
                 <button onclick="closeArchiveModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
@@ -250,8 +275,8 @@
             <form onsubmit="handleArchiveSubmit(event)" class="space-y-3">
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Nama / Label Periode Arsip</label>
-                    <input type="text" id="archiveLabelInput" required placeholder="Contoh: Oktober Sesi 1 / Awal Bulan" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <p class="text-[10px] text-slate-400 mt-1">Transaksi saat ini akan disimpan ke arsip, dan beranda akan di-reset bersih untuk sesi baru.</p>
+                    <input type="text" id="archiveLabelInput" required placeholder="Contoh: Makan Desember Sesi 1" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <p class="text-[10px] text-slate-400 mt-1">Transaksi aktif di dompet ini akan dipindahkan ke arsip, dan saldo/riwayat beranda akan mulai baru.</p>
                 </div>
                 <button type="submit" class="w-full bg-amber-600 text-white font-bold py-2.5 rounded-xl transition text-xs shadow-md">
                     Arsipkan & Mulai Baru
@@ -273,7 +298,9 @@
             <form id="transactionForm" onsubmit="handleTransactionSubmit(event)" class="space-y-3">
                 <input type="hidden" id="transType">
                 <div>
-                    <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Jumlah Uang (<span id="modalCurrencyLabel">MYR</span>)</label>
+                    <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        Dompet: <span id="modalWalletLabel" class="text-emerald-600 dark:text-emerald-400">Cashflow Utama</span> • Jumlah (<span id="modalCurrencyLabel">MYR</span>)
+                    </label>
                     <div class="relative mt-1">
                         <span id="formCurrencySymbol" class="absolute left-3 top-2.5 text-xs font-bold text-slate-400">RM</span>
                         <input type="number" step="any" id="transAmount" required placeholder="0.00" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl pl-12 pr-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -283,6 +310,7 @@
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Kategori Transaksi</label>
                     <select id="transCategory" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Uang Makan">🍽️ Uang Makan</option>
                         <option value="Belanja">🛒 Belanja</option>
                         <option value="Gaji">💰 Gaji</option>
                         <option value="Advance">💵 Advance</option>
@@ -297,14 +325,14 @@
 
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Keterangan Tambahan (Opsional)</label>
-                    <input type="text" id="transNote" placeholder="Contoh: Nasi Lemak / Toko A" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="text" id="transNote" placeholder="Contoh: Nasi ayam / Budget makan 1 bulan" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Tanggal</label>
                     <input type="datetime-local" id="transDate" required class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl transition text-xs shadow-md">
-                    Simpan ke Kantong <span id="btnModalCurrency">MYR</span>
+                    Simpan ke <span id="btnModalWallet">Cashflow Utama</span> (<span id="btnModalCurrency">MYR</span>)
                 </button>
             </form>
         </div>
@@ -325,6 +353,7 @@
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pilih Kategori Baru</label>
                     <select id="editCategorySelect" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Uang Makan">🍽️ Uang Makan</option>
                         <option value="Belanja">🛒 Belanja</option>
                         <option value="Gaji">💰 Gaji</option>
                         <option value="Advance">💵 Advance</option>
@@ -343,20 +372,26 @@
         </div>
     </div>
 
-    <!-- SCRIPT LOGIKA ARSIP & RESTART -->
+    <!-- SCRIPT LOGIKA KANTONG / DOMPET MAKAN & CASHFLOW -->
     <script>
         let appData = JSON.parse(localStorage.getItem('cashflow_app_data')) || {
             currency: 'MYR',
+            wallet: 'main', // 'main' = Cashflow Utama, 'meal' = Uang Makan Bulanan
             darkMode: false,
             profile: { name: 'Pengguna', job: 'Wirausaha', avatar: '' },
             transactions: [],
-            archives: [] // Struktur baru untuk menyimpan riwayat arsip periode
+            archives: []
         };
 
         let chartInstance = null;
         const symbols = { MYR: 'RM', IDR: 'Rp', USD: '$', SGD: 'S$' };
+        const walletNames = {
+            main: 'Cashflow Utama',
+            meal: 'Uang Makan Bulanan'
+        };
 
         const categoryConfig = {
+            'Uang Makan': { icon: 'fa-utensils', color: 'bg-lime-100 text-lime-700 dark:bg-lime-950 dark:text-lime-400', chartColor: '#84cc16' },
             'Belanja': { icon: 'fa-cart-shopping', color: 'bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400', chartColor: '#f59e0b' },
             'Gaji': { icon: 'fa-money-bill-wave', color: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400', chartColor: '#10b981' },
             'Advance': { icon: 'fa-hand-holding-dollar', color: 'bg-cyan-100 text-cyan-600 dark:bg-cyan-950 dark:text-cyan-400', chartColor: '#06b6d4' },
@@ -369,13 +404,14 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
+            if (!appData.wallet) appData.wallet = 'main';
             applyTheme();
             document.getElementById('currencySelector').value = appData.currency || 'MYR';
             document.getElementById('inputProfileName').value = appData.profile.name;
             document.getElementById('inputProfileJob').value = appData.profile.job;
             updateProfileUI();
+            updateWalletUI();
             updateDashboard();
-            renderTransactions();
         });
 
         function switchTab(tabId) {
@@ -386,6 +422,37 @@
             
             document.getElementById(`tab-${tabId}`).classList.remove('hidden');
             document.getElementById(`nav-${tabId}`).className = "flex flex-col items-center justify-center text-emerald-600 dark:text-emerald-400 transition";
+        }
+
+        function updateWalletUI() {
+            const wallet = appData.wallet || 'main';
+            const mainBtn = document.getElementById('walletBtn-main');
+            const mealBtn = document.getElementById('walletBtn-meal');
+            const balanceCard = document.getElementById('balanceCard');
+
+            const inactiveClass = "py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+
+            if (wallet === 'meal') {
+                mealBtn.className = "py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-xs transition";
+                mainBtn.className = inactiveClass;
+                balanceCard.className = "bg-gradient-to-br from-amber-500 to-orange-600 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden transition-all duration-200";
+            } else {
+                mainBtn.className = "py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs transition";
+                mealBtn.className = inactiveClass;
+                balanceCard.className = "bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden transition-all duration-200";
+            }
+
+            const wName = walletNames[wallet];
+            document.getElementById('activeWalletLabel').innerText = wName;
+            document.getElementById('archiveBtnWalletLabel').innerText = wName;
+            document.getElementById('chartWalletTitle').innerText = wName;
+            document.getElementById('recentWalletTitle').innerText = wName;
+        }
+
+        function changeWallet(walletKey) {
+            appData.wallet = walletKey;
+            updateWalletUI();
+            saveAndRefresh();
         }
 
         function applyTheme() {
@@ -458,9 +525,14 @@
         }
 
         function openTransactionModal(type) {
-            document.getElementById('transType').value = type;
+            const wallet = appData.wallet || 'main';
             const curr = appData.currency || 'MYR';
+            const wName = walletNames[wallet];
+
+            document.getElementById('transType').value = type;
             document.getElementById('modalTitle').innerText = (type === 'income' ? 'Tambah Pemasukan ' : 'Tambah Pengeluaran ') + curr;
+            document.getElementById('modalWalletLabel').innerText = wName;
+            document.getElementById('btnModalWallet').innerText = wName;
             document.getElementById('formCurrencySymbol').innerText = symbols[curr];
             document.getElementById('modalCurrencyLabel').innerText = curr;
             document.getElementById('btnModalCurrency').innerText = curr;
@@ -471,7 +543,13 @@
             
             document.getElementById('transAmount').value = '';
             document.getElementById('transNote').value = '';
-            document.getElementById('transCategory').value = type === 'income' ? 'Gaji' : 'Belanja';
+
+            if (wallet === 'meal') {
+                document.getElementById('transCategory').value = type === 'income' ? 'Transaksi Lainnya' : 'Uang Makan';
+            } else {
+                document.getElementById('transCategory').value = type === 'income' ? 'Gaji' : 'Belanja';
+            }
+
             document.getElementById('transactionModal').classList.remove('hidden');
         }
 
@@ -480,8 +558,12 @@
         }
 
         function openArchiveModal() {
+            const wallet = appData.wallet || 'main';
             const now = new Date();
-            const defaultName = `Periode ${now.getDate()} ${now.toLocaleString('id-ID', {month: 'short'})}`;
+            const prefix = wallet === 'meal' ? 'Makan' : 'Periode';
+            const defaultName = `${prefix} ${now.getDate()} ${now.toLocaleString('id-ID', {month: 'short'})}`;
+
+            document.getElementById('modalArchiveWalletName').innerText = walletNames[wallet];
             document.getElementById('archiveLabelInput').value = defaultName;
             document.getElementById('archiveModal').classList.remove('hidden');
         }
@@ -494,38 +576,40 @@
             e.preventDefault();
             const label = document.getElementById('archiveLabelInput').value;
             const curr = appData.currency || 'MYR';
+            const wallet = appData.wallet || 'main';
 
-            // Ambil transaksi aktif khusus untuk kantong mata uang saat ini
-            const activeTransactions = appData.transactions.filter(t => (t.currency || 'MYR') === curr);
+            const activeTransactions = appData.transactions.filter(
+                t => (t.currency || 'MYR') === curr && (t.wallet || 'main') === wallet
+            );
             
             if (activeTransactions.length === 0) {
-                alert('Tidak ada transaksi aktif di kantong ini untuk diarsipkan.');
+                alert('Tidak ada transaksi aktif di dompet ini untuk diarsipkan.');
                 closeArchiveModal();
                 return;
             }
 
-            // Tentukan rentang tanggal dari transaksi terlama sampai terbaru
             const sortedDates = activeTransactions.map(t => new Date(t.date)).sort((a, b) => a - b);
             const startDate = sortedDates[0].toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'});
             const endDate = sortedDates[sortedDates.length - 1].toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'});
 
             if (!appData.archives) appData.archives = [];
 
-            // Simpan ke arsip
             appData.archives.unshift({
                 id: Date.now(),
                 currency: curr,
+                wallet: wallet,
                 label: label,
                 range: `${startDate} - ${endDate}`,
                 transactions: activeTransactions
             });
 
-            // Hapus transaksi aktif pada kantong tersebut agar beranda bersih kembali dari nol
-            appData.transactions = appData.transactions.filter(t => (t.currency || 'MYR') !== curr);
+            appData.transactions = appData.transactions.filter(
+                t => !((t.currency || 'MYR') === curr && (t.wallet || 'main') === wallet)
+            );
 
             closeArchiveModal();
             saveAndRefresh();
-            alert(`Cashflow berhasil diarsipkan dengan nama "${label}"! Beranda telah di-reset untuk sesi baru.`);
+            alert(`Arsip "${label}" disimpan untuk ${walletNames[wallet]}! Dompet siap dipakai untuk sesi baru.`);
         }
 
         function handleTransactionSubmit(e) {
@@ -536,8 +620,9 @@
             const note = document.getElementById('transNote').value;
             const date = document.getElementById('transDate').value;
             const currency = appData.currency || 'MYR';
+            const wallet = appData.wallet || 'main';
 
-            appData.transactions.unshift({ id: Date.now(), currency, type, amount, category, note, date });
+            appData.transactions.unshift({ id: Date.now(), currency, wallet, type, amount, category, note, date });
             closeTransactionModal();
             saveAndRefresh();
         }
@@ -566,7 +651,7 @@
         }
 
         function deleteTransaction(id) {
-            if (confirm('Hapus transaksi ini dari kantong?')) {
+            if (confirm('Hapus transaksi ini?')) {
                 appData.transactions = appData.transactions.filter(t => t.id !== id);
                 saveAndRefresh();
             }
@@ -581,6 +666,7 @@
 
         function updateDashboard() {
             const curr = appData.currency || 'MYR';
+            const wallet = appData.wallet || 'main';
             
             document.getElementById('activeCurrencyLabel').innerText = curr;
             document.getElementById('badgeCurrencySymbol').innerText = symbols[curr];
@@ -591,7 +677,9 @@
             let totalExpense = 0;
             let categoryTotals = {};
 
-            const currentTransactions = appData.transactions.filter(t => (t.currency || 'MYR') === curr);
+            const currentTransactions = appData.transactions.filter(
+                t => (t.currency || 'MYR') === curr && (t.wallet || 'main') === wallet
+            );
 
             currentTransactions.forEach(t => {
                 if (t.type === 'income') totalIncome += t.amount;
@@ -653,108 +741,112 @@
             });
         }
 
+        function buildTransactionItemHTML(t, curr, isArchive = false) {
+            const isInc = t.type === 'income';
+            const formattedAmt = curr === 'IDR' ? 'Rp ' + formatNumber(t.amount, curr) : symbols[curr] + ' ' + formatNumber(t.amount, curr);
+            const catName = t.category || 'Transaksi Lainnya';
+            const config = categoryConfig[catName] || { icon: 'fa-tag', color: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
+            const walletTag = walletNames[t.wallet || 'main'];
+            const displayText = t.note ? `${catName} - ${t.note}` : catName;
+
+            return `
+                <div class="flex items-center justify-between p-2.5 ${isArchive ? 'bg-slate-50 dark:bg-slate-800/40 border-slate-100 dark:border-slate-800/60 opacity-85' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-100 dark:border-slate-800'} rounded-xl border">
+                    <div class="flex items-center space-x-3">
+                        <div class="${isArchive ? 'w-7 h-7 text-[10px]' : 'w-8 h-8 text-xs'} rounded-full ${config.color} flex items-center justify-center shadow-xs">
+                            <i class="fa-solid ${config.icon}"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">${displayText}</p>
+                            <p class="text-[10px] text-slate-400">
+                                <span class="font-medium text-slate-500 dark:text-slate-300">${walletTag}</span> • ${new Date(t.date).toLocaleDateString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-bold ${isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                            ${isInc ? '+' : '-'}${formattedAmt}
+                        </span>
+                        ${!isArchive ? `
+                            <button onclick="openEditModal(${t.id}, '${catName}')" class="text-slate-400 hover:text-emerald-500 text-xs px-1" title="Ubah Kategori">
+                                <i class="fa-solid fa-pen-to-square text-[11px]"></i>
+                            </button>
+                            <button onclick="deleteTransaction(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs px-1" title="Hapus">
+                                <i class="fa-solid fa-trash text-[10px]"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
         function renderTransactions() {
             const recentContainer = document.getElementById('recentTransactionsList');
             const fullContainer = document.getElementById('fullTransactionsList');
             const archiveContainer = document.getElementById('archiveSectionsContainer');
-            const filter = document.getElementById('filterType') ? document.getElementById('filterType').value : 'all';
+            const filterType = document.getElementById('filterType') ? document.getElementById('filterType').value : 'all';
+            const filterWallet = document.getElementById('filterWallet') ? document.getElementById('filterWallet').value : 'current';
             const curr = appData.currency || 'MYR';
+            const activeWallet = appData.wallet || 'main';
 
             recentContainer.innerHTML = '';
             fullContainer.innerHTML = '';
             archiveContainer.innerHTML = '';
 
-            // 1. Render Transaksi Berjalan (Aktif)
-            const currentTransactions = appData.transactions.filter(t => (t.currency || 'MYR') === curr);
+            // 1. Riwayat Beranda selalu menampilkan dompet aktif
+            const activeWalletTransactions = appData.transactions.filter(
+                t => (t.currency || 'MYR') === curr && (t.wallet || 'main') === activeWallet
+            );
 
-            if (currentTransactions.length === 0) {
-                recentContainer.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">Belum ada catatan aktif di kantong ${curr}. Silakan tambah transaksi atau buat arsip baru.</p>`;
-                fullContainer.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">Belum ada transaksi aktif.</p>`;
+            if (activeWalletTransactions.length === 0) {
+                recentContainer.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">Belum ada catatan aktif di ${walletNames[activeWallet]} (${curr}).</p>`;
             } else {
-                currentTransactions.forEach((t) => {
-                    const isInc = t.type === 'income';
-                    const formattedAmt = curr === 'IDR' ? 'Rp ' + formatNumber(t.amount, curr) : symbols[curr] + ' ' + formatNumber(t.amount, curr);
-                    const catName = t.category || 'Transaksi Lainnya';
-                    const config = categoryConfig[catName] || { icon: 'fa-tag', color: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
-                    const displayText = t.note ? `${catName} - ${t.note}` : catName;
-                    
-                    const itemHTML = `
-                        <div class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-8 h-8 rounded-full ${config.color} flex items-center justify-center text-xs shadow-xs">
-                                    <i class="fa-solid ${config.icon}"></i>
-                                </div>
-                                <div>
-                                    <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">${displayText}</p>
-                                    <p class="text-[10px] text-slate-400">${new Date(t.date).toLocaleDateString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold ${isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-                                    ${isInc ? '+' : '-'}${formattedAmt}
-                                </span>
-                                <button onclick="openEditModal(${t.id}, '${catName}')" class="text-slate-400 hover:text-emerald-500 text-xs px-1" title="Ubah Kategori">
-                                    <i class="fa-solid fa-pen-to-square text-[11px]"></i>
-                                </button>
-                                <button onclick="deleteTransaction(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs px-1" title="Hapus">
-                                    <i class="fa-solid fa-trash text-[10px]"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-
-                    recentContainer.innerHTML += itemHTML;
-                    if (filter === 'all' || t.type === filter) {
-                        fullContainer.innerHTML += itemHTML;
-                    }
+                activeWalletTransactions.forEach(t => {
+                    recentContainer.innerHTML += buildTransactionItemHTML(t, curr, false);
                 });
             }
 
-            // 2. Render Arsip Periode Sebelumnya di Tab Riwayat
-            const currentArchives = (appData.archives || []).filter(a => (a.currency || 'MYR') === curr);
+            // 2. Tab Riwayat Lengkap (bisa pilih dompet aktif atau semua dompet)
+            const historyTransactions = appData.transactions.filter(t => {
+                const sameCurr = (t.currency || 'MYR') === curr;
+                const matchesWallet = filterWallet === 'all' || (t.wallet || 'main') === activeWallet;
+                const matchesType = filterType === 'all' || t.type === filterType;
+                return sameCurr && matchesWallet && matchesType;
+            });
+
+            if (historyTransactions.length === 0) {
+                fullContainer.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">Tidak ada transaksi yang cocok dengan filter.</p>`;
+            } else {
+                historyTransactions.forEach(t => {
+                    fullContainer.innerHTML += buildTransactionItemHTML(t, curr, false);
+                });
+            }
+
+            // 3. Arsip Periode Sebelumnya
+            const currentArchives = (appData.archives || []).filter(a => {
+                const sameCurr = (a.currency || 'MYR') === curr;
+                const matchesWallet = filterWallet === 'all' || (a.wallet || 'main') === activeWallet;
+                return sameCurr && matchesWallet;
+            });
+
             if (currentArchives.length > 0) {
                 currentArchives.forEach(arch => {
                     let archListHTML = '';
-                    let archTotalInc = 0;
-                    let archTotalExp = 0;
-
                     arch.transactions.forEach(at => {
-                        if (filter === 'all' || at.type === filter) {
-                            if (at.type === 'income') archTotalInc += at.amount;
-                            else archTotalExp += at.amount;
-
-                            const isInc = at.type === 'income';
-                            const formattedAmt = curr === 'IDR' ? 'Rp ' + formatNumber(at.amount, curr) : symbols[curr] + ' ' + formatNumber(at.amount, curr);
-                            const catName = at.category || 'Transaksi Lainnya';
-                            const config = categoryConfig[catName] || { icon: 'fa-tag', color: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
-                            const displayText = at.note ? `${catName} - ${at.note}` : catName;
-
-                            archListHTML += `
-                                <div class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800/60 opacity-80">
-                                    <div class="flex items-center space-x-3">
-                                        <div class="w-7 h-7 rounded-full ${config.color} flex items-center justify-center text-[10px]">
-                                            <i class="fa-solid ${config.icon}"></i>
-                                        </div>
-                                        <div>
-                                            <p class="text-xs font-medium text-slate-700 dark:text-slate-300">${displayText}</p>
-                                            <p class="text-[9px] text-slate-400">${new Date(at.date).toLocaleDateString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</p>
-                                        </div>
-                                    </div>
-                                    <span class="text-xs font-bold ${isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-                                        ${isInc ? '+' : '-'}${formattedAmt}
-                                    </span>
-                                </div>
-                            `;
+                        if (filterType === 'all' || at.type === filterType) {
+                            archListHTML += buildTransactionItemHTML(at, curr, true);
                         }
                     });
 
                     if (archListHTML !== '') {
-                        archiveSectionsContainer.innerHTML += `
+                        const archWalletLabel = walletNames[arch.wallet || 'main'];
+                        archiveContainer.innerHTML += `
                             <div class="bg-amber-50/50 dark:bg-slate-900/80 p-3.5 rounded-2xl border border-amber-200/60 dark:border-slate-800 space-y-2">
                                 <div class="flex items-center justify-between border-b border-amber-100 dark:border-slate-800 pb-2">
                                     <div>
-                                        <h4 class="text-xs font-bold text-amber-800 dark:text-amber-400"><i class="fa-solid fa-box-archive mr-1"></i> ${arch.label}</h4>
-                                        <p class="text-[10px] text-slate-400">Rentang: ${arch.range}</p>
+                                        <h4 class="text-xs font-bold text-amber-800 dark:text-amber-400">
+                                            <i class="fa-solid fa-box-archive mr-1"></i> ${arch.label}
+                                        </h4>
+                                        <p class="text-[10px] text-slate-400">${archWalletLabel} • Rentang: ${arch.range}</p>
                                     </div>
                                     <button onclick="deleteArchive(${arch.id})" class="text-slate-400 hover:text-rose-500 text-xs px-2 py-1" title="Hapus Arsip">
                                         <i class="fa-solid fa-trash text-xs"></i>
@@ -794,8 +886,10 @@
             reader.onload = function(e) {
                 try {
                     appData = JSON.parse(e.target.result);
+                    if (!appData.wallet) appData.wallet = 'main';
                     saveAndRefresh();
                     applyTheme();
+                    updateWalletUI();
                     document.getElementById('currencySelector').value = appData.currency || 'MYR';
                     updateProfileUI();
                     alert('Data cadangan berhasil diimpor!');
@@ -808,8 +902,11 @@
 
         function resetAllData() {
             const curr = appData.currency || 'MYR';
-            if (confirm(`Apakah Anda yakin ingin menghapus seluruh transaksi aktif di kantong ${curr}?`)) {
-                appData.transactions = appData.transactions.filter(t => (t.currency || 'MYR') !== curr);
+            const wallet = appData.wallet || 'main';
+            if (confirm(`Hapus seluruh transaksi aktif di ${walletNames[wallet]} (${curr})?`)) {
+                appData.transactions = appData.transactions.filter(
+                    t => !((t.currency || 'MYR') === curr && (t.wallet || 'main') === wallet)
+                );
                 saveAndRefresh();
             }
         }
