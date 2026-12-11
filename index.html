@@ -62,19 +62,23 @@
         <!-- SLIDE 1: BERANDA / DASHBOARD CASHFLOW -->
         <section id="tab-dashboard" class="space-y-4">
 
-            <!-- Switcher Kantong: Cashflow Utama vs Uang Makan Bulanan -->
-            <div class="bg-slate-200/80 dark:bg-slate-800/90 p-1 rounded-xl grid grid-cols-2 gap-1">
-                <button id="walletBtn-main" onclick="changeWallet('main')" class="py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs transition">
-                    <i class="fa-solid fa-wallet"></i>
-                    <span>Cashflow Utama</span>
+            <!-- Switcher Sub-Kantong: Cashflow Utama, Uang Makan Bulanan, Ongkos Grab -->
+            <div class="bg-slate-200/80 dark:bg-slate-800/90 p-1 rounded-xl grid grid-cols-3 gap-1">
+                <button id="walletBtn-main" onclick="changeWallet('main')" class="py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center space-x-1 bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs transition truncate">
+                    <i class="fa-solid fa-wallet shrink-0"></i>
+                    <span class="truncate">Utama</span>
                 </button>
-                <button id="walletBtn-meal" onclick="changeWallet('meal')" class="py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
-                    <i class="fa-solid fa-utensils"></i>
-                    <span>Uang Makan Bulanan</span>
+                <button id="walletBtn-meal" onclick="changeWallet('meal')" class="py-2 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center space-x-1 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition truncate">
+                    <i class="fa-solid fa-utensils shrink-0"></i>
+                    <span class="truncate">Uang Makan</span>
+                </button>
+                <button id="walletBtn-grab" onclick="changeWallet('grab')" class="py-2 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center space-x-1 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition truncate">
+                    <i class="fa-solid fa-car shrink-0"></i>
+                    <span class="truncate">Ongkos Grab</span>
                 </button>
             </div>
 
-            <!-- Kartu Saldo Utama Terpisah Per Mata Uang & Kantong -->
+            <!-- Kartu Saldo Utama Terpisah Per Mata Uang & Sub-Kantong -->
             <div id="balanceCard" class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden transition-all duration-200">
                 <div class="flex justify-between items-center">
                     <p class="text-xs font-medium text-white/90 uppercase tracking-wider">
@@ -275,7 +279,7 @@
             <form onsubmit="handleArchiveSubmit(event)" class="space-y-3">
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Nama / Label Periode Arsip</label>
-                    <input type="text" id="archiveLabelInput" required placeholder="Contoh: Makan Desember Sesi 1" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <input type="text" id="archiveLabelInput" required placeholder="Contoh: Grab Desember Sesi 1" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
                     <p class="text-[10px] text-slate-400 mt-1">Transaksi aktif di dompet ini akan dipindahkan ke arsip, dan saldo/riwayat beranda akan mulai baru.</p>
                 </div>
                 <button type="submit" class="w-full bg-amber-600 text-white font-bold py-2.5 rounded-xl transition text-xs shadow-md">
@@ -310,6 +314,7 @@
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Kategori Transaksi</label>
                     <select id="transCategory" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Ongkos Grab">🚖 Ongkos Grab</option>
                         <option value="Uang Makan">🍽️ Uang Makan</option>
                         <option value="Belanja">🛒 Belanja</option>
                         <option value="Gaji">💰 Gaji</option>
@@ -325,7 +330,7 @@
 
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Keterangan Tambahan (Opsional)</label>
-                    <input type="text" id="transNote" placeholder="Contoh: Nasi ayam / Budget makan 1 bulan" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="text" id="transNote" placeholder="Contoh: Grab ke Larkin / Topup saldo Grab" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Tanggal</label>
@@ -353,6 +358,7 @@
                 <div>
                     <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pilih Kategori Baru</label>
                     <select id="editCategorySelect" class="w-full mt-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Ongkos Grab">🚖 Ongkos Grab</option>
                         <option value="Uang Makan">🍽️ Uang Makan</option>
                         <option value="Belanja">🛒 Belanja</option>
                         <option value="Gaji">💰 Gaji</option>
@@ -372,11 +378,11 @@
         </div>
     </div>
 
-    <!-- SCRIPT LOGIKA KANTONG / DOMPET MAKAN & CASHFLOW -->
+    <!-- SCRIPT LOGIKA KANTONG / DOMPET -->
     <script>
         let appData = JSON.parse(localStorage.getItem('cashflow_app_data')) || {
             currency: 'MYR',
-            wallet: 'main', // 'main' = Cashflow Utama, 'meal' = Uang Makan Bulanan
+            wallet: 'main', // 'main' = Cashflow Utama, 'meal' = Uang Makan Bulanan, 'grab' = Ongkos Grab
             darkMode: false,
             profile: { name: 'Pengguna', job: 'Wirausaha', avatar: '' },
             transactions: [],
@@ -387,10 +393,12 @@
         const symbols = { MYR: 'RM', IDR: 'Rp', USD: '$', SGD: 'S$' };
         const walletNames = {
             main: 'Cashflow Utama',
-            meal: 'Uang Makan Bulanan'
+            meal: 'Uang Makan Bulanan',
+            grab: 'Ongkos Grab'
         };
 
         const categoryConfig = {
+            'Ongkos Grab': { icon: 'fa-car', color: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-400', chartColor: '#0ea5e9' },
             'Uang Makan': { icon: 'fa-utensils', color: 'bg-lime-100 text-lime-700 dark:bg-lime-950 dark:text-lime-400', chartColor: '#84cc16' },
             'Belanja': { icon: 'fa-cart-shopping', color: 'bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400', chartColor: '#f59e0b' },
             'Gaji': { icon: 'fa-money-bill-wave', color: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400', chartColor: '#10b981' },
@@ -428,17 +436,23 @@
             const wallet = appData.wallet || 'main';
             const mainBtn = document.getElementById('walletBtn-main');
             const mealBtn = document.getElementById('walletBtn-meal');
+            const grabBtn = document.getElementById('walletBtn-grab');
             const balanceCard = document.getElementById('balanceCard');
 
-            const inactiveClass = "py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+            const inactiveClass = "py-2 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center space-x-1 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition truncate";
+
+            mainBtn.className = inactiveClass;
+            mealBtn.className = inactiveClass;
+            grabBtn.className = inactiveClass;
 
             if (wallet === 'meal') {
-                mealBtn.className = "py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-xs transition";
-                mainBtn.className = inactiveClass;
+                mealBtn.className = "py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center space-x-1 bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-xs transition truncate";
                 balanceCard.className = "bg-gradient-to-br from-amber-500 to-orange-600 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden transition-all duration-200";
+            } else if (wallet === 'grab') {
+                grabBtn.className = "py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center space-x-1 bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 shadow-xs transition truncate";
+                balanceCard.className = "bg-gradient-to-br from-sky-500 to-blue-600 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden transition-all duration-200";
             } else {
-                mainBtn.className = "py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs transition";
-                mealBtn.className = inactiveClass;
+                mainBtn.className = "py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center space-x-1 bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs transition truncate";
                 balanceCard.className = "bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden transition-all duration-200";
             }
 
@@ -544,7 +558,9 @@
             document.getElementById('transAmount').value = '';
             document.getElementById('transNote').value = '';
 
-            if (wallet === 'meal') {
+            if (wallet === 'grab') {
+                document.getElementById('transCategory').value = type === 'income' ? 'Transaksi Lainnya' : 'Ongkos Grab';
+            } else if (wallet === 'meal') {
                 document.getElementById('transCategory').value = type === 'income' ? 'Transaksi Lainnya' : 'Uang Makan';
             } else {
                 document.getElementById('transCategory').value = type === 'income' ? 'Gaji' : 'Belanja';
@@ -560,7 +576,10 @@
         function openArchiveModal() {
             const wallet = appData.wallet || 'main';
             const now = new Date();
-            const prefix = wallet === 'meal' ? 'Makan' : 'Periode';
+            let prefix = 'Periode';
+            if (wallet === 'meal') prefix = 'Makan';
+            else if (wallet === 'grab') prefix = 'Grab';
+
             const defaultName = `${prefix} ${now.getDate()} ${now.toLocaleString('id-ID', {month: 'short'})}`;
 
             document.getElementById('modalArchiveWalletName').innerText = walletNames[wallet];
@@ -792,7 +811,6 @@
             fullContainer.innerHTML = '';
             archiveContainer.innerHTML = '';
 
-            // 1. Riwayat Beranda selalu menampilkan dompet aktif
             const activeWalletTransactions = appData.transactions.filter(
                 t => (t.currency || 'MYR') === curr && (t.wallet || 'main') === activeWallet
             );
@@ -805,7 +823,6 @@
                 });
             }
 
-            // 2. Tab Riwayat Lengkap (bisa pilih dompet aktif atau semua dompet)
             const historyTransactions = appData.transactions.filter(t => {
                 const sameCurr = (t.currency || 'MYR') === curr;
                 const matchesWallet = filterWallet === 'all' || (t.wallet || 'main') === activeWallet;
@@ -821,7 +838,6 @@
                 });
             }
 
-            // 3. Arsip Periode Sebelumnya
             const currentArchives = (appData.archives || []).filter(a => {
                 const sameCurr = (a.currency || 'MYR') === curr;
                 const matchesWallet = filterWallet === 'all' || (a.wallet || 'main') === activeWallet;
